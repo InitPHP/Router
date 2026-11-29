@@ -55,7 +55,9 @@ When resolving a request, the candidate routes are the routes registered for the
 request method, plus all `ANY` routes, plus all `LINK` routes (see
 [Static File Links](Static-File-Links.md)). When several routes match the same URL,
 the most specific one wins — longer paths and more captured parameters rank
-higher.
+higher. A `LINK` route that matches is served before the others, unless a route
+registered for the exact request method has the same path. When two routes tie,
+the route registered for the exact request method wins over an `ANY` route.
 
 `dispatch()` performs this resolution and runs the matched route;
 `resolve(string $method, string $url)` returns the matched

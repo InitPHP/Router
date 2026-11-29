@@ -113,17 +113,18 @@ final class RouteCollection
     }
 
     /**
-     * Candidate routes for matching a request method: LINK and ANY routes are
-     * always included alongside the method's own routes.
+     * Candidate routes for matching a request method, in priority order: the
+     * method's own routes first, then LINK and ANY routes, so a route registered
+     * for the exact method wins over a LINK or ANY route on the same path.
      *
      * @return list<Route>
      */
     public function candidates(string $method): array
     {
         $ids = \array_unique(\array_merge(
+            $this->methodIds[$method] ?? [],
             $this->methodIds['LINK'] ?? [],
             $this->methodIds['ANY'] ?? [],
-            $this->methodIds[$method] ?? [],
         ));
 
         $res = [];

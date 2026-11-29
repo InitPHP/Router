@@ -40,6 +40,8 @@ final class RouteMatcher
     {
         $compiled = $this->patterns->compiled();
         $matches = [];
+        $link = null;
+        $exactPaths = [];
 
         foreach ($this->routes->candidates($method) as $route) {
             $ip = $route->getOption('ip');
@@ -63,16 +65,25 @@ final class RouteMatcher
             $matched = $route->withArguments($arguments);
 
             if ($matched->isLink()) {
-                if ($this->links->resolve((string) $matched->getHandler(), $arguments) === null) {
-                    // Missing file or one escaping the link root: let it 404.
+                if ($link !== null || $this->links->resolve((string) $matched->getHandler(), $arguments) === null) {
+                    // A link already won, or a missing file / one escaping the link root: let it 404.
                     continue;
                 }
-
-                return $matched;
+                $link = $matched;
+                continue;
             }
 
+            if (\in_array($method, $route->getMethods(), true)) {
+                $exactPaths[$route->getPath()] = true;
+            }
             $score = \strlen($route->getPath()) + (\count($arguments) * 25);
             $matches[$score][] = $matched;
+        }
+
+        // A link wins unless a route registered for the exact request method
+        // has the same path; then the exact-method route is matched instead.
+        if ($link !== null && !isset($exactPaths[$link->getPath()])) {
+            return $link;
         }
 
         if ($matches === []) {
