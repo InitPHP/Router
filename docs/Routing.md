@@ -65,6 +65,10 @@ Within a level the most specific route wins: longer paths and more captured
 parameters rank higher. So `get('/about')` answers `GET /about` even next to a
 broader `any('/{page}')`, which still answers `DELETE /about`.
 
+> **Changed in 6.0.0.** The most specific route used to win across exact-method
+> and `ANY` routes, and a matching link always answered first, so `get('/about')`
+> lost to `any('/{page}')` and `post('/x')` next to `link('/x')` was never reached.
+
 `dispatch()` performs this resolution and runs the matched route;
 `resolve(string $method, string $url)` returns the matched
 [`Route`](API-Reference.md#route) object (or `null`) without running it.
