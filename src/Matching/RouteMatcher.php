@@ -39,7 +39,13 @@ final class RouteMatcher
     public function match(string $method, string $url, ?string $clientIp): ?Route
     {
         $compiled = $this->patterns->compiled();
-        $matches = [];
+        // Matches by tier: routes registered for the exact request method come
+        // before ANY routes, whatever their specificity; within a tier the most
+        // specific route wins.
+        $exact = [];
+        $any = [];
+        $link = null;
+        $exactPaths = [];
 
         foreach ($this->routes->candidates($method) as $route) {
             $ip = $route->getOption('ip');
@@ -63,25 +69,37 @@ final class RouteMatcher
             $matched = $route->withArguments($arguments);
 
             if ($matched->isLink()) {
-                if ($this->links->resolve((string) $matched->getHandler(), $arguments) === null) {
-                    // Missing file or one escaping the link root: let it 404.
+                if ($link !== null || $this->links->resolve((string) $matched->getHandler(), $arguments) === null) {
+                    // A link already won, or a missing file / one escaping the link root: let it 404.
                     continue;
                 }
-
-                return $matched;
+                $link = $matched;
+                continue;
             }
 
             $score = \strlen($route->getPath()) + (\count($arguments) * 25);
-            $matches[$score][] = $matched;
+            if (\in_array($method, $route->getMethods(), true)) {
+                $exactPaths[$route->getPath()] = true;
+                $exact[$score][] = $matched;
+            } else {
+                $any[$score][] = $matched;
+            }
         }
 
-        if ($matches === []) {
-            return null;
+        // A link wins unless a route registered for the exact request method
+        // has the same path; then the exact-method tier answers instead.
+        if ($link !== null && !isset($exactPaths[$link->getPath()])) {
+            return $link;
         }
 
-        \krsort($matches);
-        $best = \current($matches);
+        foreach ([$exact, $any] as $tier) {
+            if ($tier !== []) {
+                \krsort($tier);
 
-        return $best[0];
+                return \current($tier)[0];
+            }
+        }
+
+        return null;
     }
 }

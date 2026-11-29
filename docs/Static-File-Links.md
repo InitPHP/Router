@@ -35,6 +35,9 @@ match and falls through to a 404 — it can never escape the directory.
 - `link()` throws [`InvalidArgumentException`](Exceptions.md) if the source path
   does not exist.
 - Link routes are considered for **every** HTTP method.
+- A route registered for the exact request method on the same path wins over
+  the link: `post('/files/report', …)` next to `link('/files/report', …)`
+  handles `POST` requests, the link serves the other methods.
 - A request that matches a link but whose target file is missing falls through to
   404 handling (see [Error Handling](Error-Handling.md)).
 
