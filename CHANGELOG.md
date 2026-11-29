@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-11-29
+
 ### Changed (breaking)
 
 - **Nested `ip()` groups now intersect.** The inner list used to be merged with the
@@ -224,6 +226,7 @@ migration steps.
   preventing path traversal.
 - Route-cache `unserialize()` is hardened with `allowed_classes: false`.
 
+[5.0.0]: https://github.com/InitPHP/Router/compare/4.0.0...5.0.0
 [4.0.0]: https://github.com/InitPHP/Router/compare/3.0.0...4.0.0
 [3.0.0]: https://github.com/InitPHP/Router/compare/2.1.0...3.0.0
 [2.0.0]: https://github.com/InitPHP/Router/compare/1.2.1...2.0.0
