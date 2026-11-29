@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### Changed (breaking)
 
 - **A route registered for the exact request method now wins over `ANY` routes,
   whatever their specificity.** `ANY` routes answer only when no exact-method
