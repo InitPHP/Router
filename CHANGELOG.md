@@ -226,6 +226,7 @@ migration steps.
   preventing path traversal.
 - Route-cache `unserialize()` is hardened with `allowed_classes: false`.
 
+[Unreleased]: https://github.com/InitPHP/Router/compare/5.0.0...HEAD
 [5.0.0]: https://github.com/InitPHP/Router/compare/4.0.0...5.0.0
 [4.0.0]: https://github.com/InitPHP/Router/compare/3.0.0...4.0.0
 [3.0.0]: https://github.com/InitPHP/Router/compare/2.1.0...3.0.0
