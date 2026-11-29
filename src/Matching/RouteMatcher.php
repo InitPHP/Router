@@ -39,7 +39,11 @@ final class RouteMatcher
     public function match(string $method, string $url, ?string $clientIp): ?Route
     {
         $compiled = $this->patterns->compiled();
-        $matches = [];
+        // Matches by tier: routes registered for the exact request method come
+        // before ANY routes, whatever their specificity; within a tier the most
+        // specific route wins.
+        $exact = [];
+        $any = [];
         $link = null;
         $exactPaths = [];
 
@@ -73,26 +77,29 @@ final class RouteMatcher
                 continue;
             }
 
+            $score = \strlen($route->getPath()) + (\count($arguments) * 25);
             if (\in_array($method, $route->getMethods(), true)) {
                 $exactPaths[$route->getPath()] = true;
+                $exact[$score][] = $matched;
+            } else {
+                $any[$score][] = $matched;
             }
-            $score = \strlen($route->getPath()) + (\count($arguments) * 25);
-            $matches[$score][] = $matched;
         }
 
         // A link wins unless a route registered for the exact request method
-        // has the same path; then the exact-method route is matched instead.
+        // has the same path; then the exact-method tier answers instead.
         if ($link !== null && !isset($exactPaths[$link->getPath()])) {
             return $link;
         }
 
-        if ($matches === []) {
-            return null;
+        foreach ([$exact, $any] as $tier) {
+            if ($tier !== []) {
+                \krsort($tier);
+
+                return \current($tier)[0];
+            }
         }
 
-        \krsort($matches);
-        $best = \current($matches);
-
-        return $best[0];
+        return null;
     }
 }

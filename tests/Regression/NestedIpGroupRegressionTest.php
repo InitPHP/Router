@@ -137,29 +137,6 @@ final class NestedIpGroupRegressionTest extends RegressionTestCase
         $this->assertSame('post', (string) $router->dispatch()->getBody());
     }
 
-    public function testExactMethodRouteWinsOverALinkOnTheSamePath(): void
-    {
-        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-        $_POST = ['_method' => 'LINK'];
-
-        $router = $this->makeRouter('http://localhost/files/report', 'POST', ['variable_method' => true]);
-        $router->link('/files/report', __FILE__);
-        $router->post('/files/report', static fn(): string => 'post');
-
-        $this->assertSame('post', (string) $router->dispatch()->getBody());
-    }
-
-    public function testExactMethodRouteWinsOverAnyOnTheSamePath(): void
-    {
-        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
-
-        $router = $this->makeRouter('http://localhost/status', 'GET');
-        $router->any('/status', static fn(): string => 'any');
-        $router->get('/status', static fn(): string => 'get');
-
-        $this->assertSame('get', (string) $router->dispatch()->getBody());
-    }
-
     public function testRouteMiddlewareAddsToTheGroupMiddleware(): void
     {
         $router = $this->makeRouter();

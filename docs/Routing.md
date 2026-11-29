@@ -54,10 +54,16 @@ route.
 When resolving a request, the candidate routes are the routes registered for the
 request method, plus all `ANY` routes, plus all `LINK` routes (see
 [Static File Links](Static-File-Links.md)). When several routes match the same URL,
-the most specific one wins — longer paths and more captured parameters rank
-higher. A `LINK` route that matches is served before the others, unless a route
-registered for the exact request method has the same path. When two routes tie,
-the route registered for the exact request method wins over an `ANY` route.
+precedence is:
+
+1. A matching `LINK` route, unless a route registered for the exact request
+   method has the same path.
+2. Routes registered for the exact request method.
+3. `ANY` routes — only when no route for the exact method matches.
+
+Within a level the most specific route wins: longer paths and more captured
+parameters rank higher. So `get('/about')` answers `GET /about` even next to a
+broader `any('/{page}')`, which still answers `DELETE /about`.
 
 `dispatch()` performs this resolution and runs the matched route;
 `resolve(string $method, string $url)` returns the matched

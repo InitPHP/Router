@@ -7,12 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A route registered for the exact request method now wins over `ANY` routes,
+  whatever their specificity.** `ANY` routes answer only when no exact-method
+  route matches. Before, the most specific route won across both, so
+  `get('/about')` lost to `any('/{page}')`.
+
 ### Fixed
 
 - A route registered for the exact request method now wins over a `LINK` route
   on the same path; before, the link always answered, so `post('/x')` next to
-  `link('/x')` was never reached. On a tie in specificity the exact-method route
-  also wins over an `ANY` route.
+  `link('/x')` was never reached. A link still wins over routes on other paths,
+  so a catch-all route does not shadow it.
 
 ## [5.0.0] - 2026-11-29
 

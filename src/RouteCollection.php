@@ -113,9 +113,8 @@ final class RouteCollection
     }
 
     /**
-     * Candidate routes for matching a request method, in priority order: the
-     * method's own routes first, then LINK and ANY routes, so a route registered
-     * for the exact method wins over a LINK or ANY route on the same path.
+     * Candidate routes for matching a request method: the method's own routes,
+     * then LINK and ANY routes. The matcher decides the precedence.
      *
      * @return list<Route>
      */
